@@ -1,0 +1,92 @@
+erDiagram
+  users {
+    int user_id PK
+    varchar school_id UK
+    varchar email UK
+    varchar role
+    varchar password_hash "nullable"
+  }
+  QuestionSet {
+    int questionSetId PK
+    int hostId FK
+    varchar title
+    varchar subject
+    varchar cover_url "nullable"
+  }
+  GameSession {
+    int sessionId PK
+    int hostId FK
+    int questionSetId FK
+    varchar joinCode UK
+    varchar status
+    timestamp started_at
+    timestamp ends_at
+  }
+  Player {
+    int playerId PK
+    int sessionId FK
+    int user_id FK
+    varchar nickname
+    varchar display_name
+    varchar avatar
+    int chakra
+    int current_position
+    int round
+  }
+  Question {
+    int questionId PK
+    int questionSetId FK
+    text text
+    int correctIndex
+    int position
+  }
+  Choice {
+    int choiceId PK
+    int questionId FK
+    int position
+    varchar text
+    boolean isCorrect
+  }
+  Answer {
+    int answerId PK
+    int playerId FK
+    int questionId FK
+    int choiceId FK "nullable"
+    int round
+    boolean isCorrect
+  }
+  reward_rounds {
+    uuid id PK
+    int player_id FK
+    int answer_id FK "unique"
+    jsonb objects
+    timestamp started_at
+    timestamp claimed_at "nullable"
+    int chakra_delta "nullable"
+  }
+  RewardRound {
+    int rewardRoundId PK
+    int playerId FK
+    int duration
+    int chakraEarned
+  }
+  RewardObject {
+    int rewardId PK
+    int rewardRoundId FK
+    varchar objectType
+    int chakraChange
+  }
+
+  users ||--o{ QuestionSet : owns
+  users ||--o{ GameSession : hosts
+  users ||--o{ Player : joins
+  QuestionSet ||--o{ GameSession : selected_for
+  QuestionSet ||--o{ Question : contains
+  GameSession ||--o{ Player : enrolls
+  Question ||--o{ Choice : offers
+  Player ||--o{ Answer : submits
+  Question ||--o{ Answer : receives
+  Answer ||--o| reward_rounds : triggers
+  Player ||--o{ reward_rounds : claims
+  Player ||--o{ RewardRound : legacy
+  RewardRound ||--o{ RewardObject : legacy

@@ -274,4 +274,24 @@ The capacity-full request is a manual-precondition case: populate its session wi
 
 A player counts as completed for `/results` after answering at least one question before the game ends. Final score and leaderboard order use the player's Chakra total.
 
-Database tables are defined by the Sequelize CLI migrations: `users`, `QuestionSet`, `GameSession`, `Player`, `Question`, `Answer`, `RewardRound`, `RewardObject`, and `reward_rounds`. Sessions and players retain existing camel-case columns where required; gameplay timing fields use snake case.
+Database tables are defined by the Sequelize CLI migrations: `users`, `QuestionSet`, `GameSession`, `Player`, `Question`, `Choice`, `Answer`, `RewardRound`, `RewardObject`, and `reward_rounds`. Sessions and players retain existing camel-case columns where required; gameplay timing fields use snake case.
+
+Generate the documentation after migrating the local database:
+
+```powershell
+npm run docs:dictionary
+npm run docs:api
+```
+
+## SE1 portfolio and SE2 handoff
+
+The documents in [`docs/`](./docs/) describe the system as implemented:
+
+- [Technical specification](./docs/technical-spec.md)
+- [Data dictionary](./docs/data-dictionary.md) and [generated API reference](./docs/api-reference.md)
+- [User guide](./docs/user-guide.md)
+- [SE2 handoff](./docs/se2-handoff.md)
+- [Diagrams and their sources](./docs/diagrams/)
+- [Development journey](./docs/development-journey.md)
+
+Interactive API documentation: [Swagger UI](https://shinobi-quiz-battle-gipanao-john.onrender.com/api/v1/docs/).

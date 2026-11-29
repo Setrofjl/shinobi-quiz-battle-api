@@ -1,0 +1,32 @@
+flowchart LR
+  player[Player]
+  host[Host]
+  admin[Administrator]
+  hub[Library Game Hub]
+
+  subgraph api[Shinobi Quiz Battle API]
+    account((Register and log in))
+    join((Join or rejoin a session))
+    play((Answer questions))
+    rewards((Claim timed rewards))
+    scores((View leaderboard))
+    author((Manage question sets and questions))
+    run((Create, start, and close sessions))
+    roles((List users and change roles))
+    results((Read finished-game results))
+  end
+
+  player --> account
+  player --> join
+  player --> play
+  player --> rewards
+  player --> scores
+  host --> account
+  host --> author
+  host --> run
+  host --> scores
+  admin --> roles
+  admin --> author
+  admin --> run
+  hub --> results
+  results -. X-Hub-Key .- hub

@@ -1,0 +1,80 @@
+classDiagram
+  class User {
+    +user_id PK
+    +school_id unique
+    +email unique
+    +role
+    +password_hash nullable
+  }
+  class QuestionSet {
+    +questionSetId PK
+    +hostId FK
+    +title
+    +subject
+    +cover_url nullable
+  }
+  class GameSession {
+    +sessionId PK
+    +hostId FK
+    +questionSetId FK
+    +joinCode unique
+    +status
+    +started_at
+    +ends_at
+  }
+  class Player {
+    +playerId PK
+    +sessionId FK
+    +user_id FK
+    +display_name
+    +avatar
+    +chakra
+    +current_position
+    +round
+  }
+  class Question {
+    +questionId PK
+    +questionSetId FK
+    +text
+    +correctIndex
+    +position
+  }
+  class Choice {
+    +choiceId PK
+    +questionId FK
+    +position
+    +text
+    +isCorrect
+  }
+  class Answer {
+    +answerId PK
+    +playerId FK
+    +questionId FK
+    +choiceId FK nullable
+    +round
+    +isCorrect
+  }
+  class reward_rounds {
+    +id UUID PK
+    +player_id FK
+    +answer_id FK unique
+    +objects JSONB
+    +started_at
+    +claimed_at nullable
+    +chakra_delta nullable
+  }
+  class RewardRound_Legacy
+  class RewardObject_Legacy
+
+  User "1" --> "0..*" QuestionSet : owns
+  User "1" --> "0..*" GameSession : hosts
+  User "1" --> "0..*" Player : occupies
+  QuestionSet "1" --> "0..*" GameSession : used by
+  QuestionSet "1" --> "0..*" Question : contains
+  GameSession "1" --> "0..*" Player : enrolls
+  Question "1" --> "0..*" Choice : offers
+  Player "1" --> "0..*" Answer : submits
+  Question "1" --> "0..*" Answer : answered in rounds
+  Answer "1" --> "0..1" reward_rounds : may create
+  Player "1" --> "0..*" reward_rounds : claims
+  RewardRound_Legacy "1" --> "0..*" RewardObject_Legacy : legacy objects

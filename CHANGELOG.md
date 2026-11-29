@@ -29,8 +29,8 @@ Notable project changes, newest first.
 - README instructions for running the tests.
 
 ### Changed
-- `app.js`: added `trust proxy`, Helmet, and origin-restricted CORS.
-- `env.js`: supports `DATABASE_URL` with optional SSL via `DB_SSL=true`; test mode targets a separate `_test` database.
+- Documentation now describes the system as built, not the Week 6 design.
+- Package version and API documentation version are 1.0.0.
 
 ### Security
 - No secret values are stored in `render.yaml`; `JWT_SECRET` is generated and other secrets are set manually.

@@ -1465,7 +1465,13 @@ paths:
         "204":
           description: Question deleted; no response body.
         "400":
-          $ref: "#/components/responses/BadRequest"
+          description: since must be a parseable date and time
+          content:
+            application/json:
+              example:
+                error:
+                  code: INVALID_SINCE
+                  message: since must be a date and time.
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
