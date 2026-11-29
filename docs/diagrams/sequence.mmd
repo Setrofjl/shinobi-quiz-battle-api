@@ -1,0 +1,36 @@
+sequenceDiagram
+  actor Host
+  actor Player
+  participant API
+  participant Service
+  participant DB as PostgreSQL
+
+  Host->>API: POST /sessions
+  API->>Service: create session for questionSetId
+  Service->>DB: persist WAITING session and join code
+  DB-->>Service: session
+  Service-->>Host: 201 session and code
+  Player->>API: POST /sessions/{code}/players
+  API->>Service: enroll authenticated account
+  Service->>DB: persist player seat and avatar
+  DB-->>Service: seat
+  Service-->>Player: 201 new seat (200 when rejoining)
+  Host->>API: PATCH /sessions/{code} status RUNNING
+  API->>Service: validate host and session transition
+  Service->>DB: save start and ten-minute end times
+  Player->>API: GET /sessions/{code}/question
+  API->>Service: load player's current position
+  Service->>DB: fetch question and safe choices
+  DB-->>Service: question and choices
+  Service-->>Player: question without correctness
+  Player->>API: POST /sessions/{code}/answers
+  API->>Service: validate current question and choice
+  Service->>DB: transactionally save answer and advance position
+  opt Correct answer
+    Service->>DB: create server-timed reward round
+  end
+  Service-->>Player: answer result and optional reward round
+  Player->>API: POST /sessions/{code}/rewards
+  API->>Service: validate ownership, object, and five-second window
+  Service->>DB: claim reward and update Chakra atomically
+  Service-->>Player: Chakra delta

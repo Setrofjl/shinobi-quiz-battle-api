@@ -1,11 +1,11 @@
-# Development journey: [SHINOBI-QUIZ-BATTLE] API
+# Development journey: Shinobi Quiz Battle API
 
-Student: [Gipanao John Lawrenze Fortes] · Section: [BSCS-3-1] · Group: [group-3]
+Student: Gipanao John Lawrenze Fortes (`Setrofjl`) · Section: BSCS 3-1 · Group: 2
 
 One entry per milestone, written the week you did it. Newest at the bottom.
 
 ## M1 · Accounts, passwords and tokens
-- Dates worked: Nov 27, 2026 · Time spent: 5 hours
+- Dates worked: Nov 27, 2026 · Time spent: 3 hours
 - Goal: Add password registration/login, JWT authentication and admin-only account management.
 - What I built: `/auth/register`, `/auth/login`, `/auth/me`, `/users`, and `/users/:id/role`, plus the password migration and demo-password seeder.
 - Evidence: 5 focused auth API tests passed; Postman collection has 52 requests and passed the Week 12 check.
@@ -16,7 +16,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - What I would explain to a classmate: 401 means the request is unauthenticated; 403 means the authenticated account lacks permission.
 
 ## M2 · The question bank
-- Dates worked: Nov 27, 2026 · Time spent: 5 hours
+- Dates worked: Nov 27, 2026 · Time spent: 3 hours
 - Goal: Add paginated question-set and question lists, nested choices, frozen-set rules and safe cover uploads.
 - What I built: A Choice model and migration, transaction-backed question endpoints, allow-listed search/sorting, and PNG/JPEG cover storage.
 - Evidence: Focused question-bank API tests passed; the Question bank Postman folder covers pagination, nested content, validation and uploads.
@@ -27,7 +27,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - What I would explain to a classmate: A joined eager load reads questions and choices together, avoiding one extra query per question.
 
 ## M3 · Gameplay
-- Dates worked: Nov 27, 2026 · Time spent: 5 hours
+- Dates worked: Nov 27, 2026 · Time spent: 3 hours
 - Goal: Implement the ten-minute Chakra/Ninja Rank game loop with server-owned questions, answers, rewards and leaderboard state.
 - What I built: Timed session start/expiry, individual question positions and repeat rounds, unique per-round answers, randomized five-second rewards, atomic Chakra changes, paginated leaderboard ranks, and updated Hub completion results.
 - Evidence: Gameplay API and Chakra unit tests cover timer checks, private correctness, progress, reward expiry/floor, concurrency, leaderboard and result completion; the Postman “Play a whole game” folder exercises the end-to-end flow.
@@ -38,7 +38,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - What I would explain to a classmate: A transaction and row lock serialize a player's answer/reward updates; an atomic increment prevents concurrent claims from overwriting Chakra.
 
 ## M4 · Automated tests and server preparation
-- Dates worked: Nov 27, 2026 · Time spent: not tracked
+- Dates worked: Nov 27, 2026 · Time spent: 3 hours
 - Goal: Prepare a safe production start, isolate automated tests from development data, and verify CORS and test coverage.
 - What I built: Added proxy-aware Helmet/CORS middleware, `DATABASE_URL`/SSL support, `_test` database isolation, Render migration/admin startup, and Jest coverage scripts.
 - Evidence: `npm test` and `npm run test:coverage` pass all 24 tests across 8 suites with 89.16% line coverage; the CORS allow-list tests pass. Production rehearsal with a disposable `DATABASE_URL` returned HTTP 200 from health and logged in as the throwaway admin.
@@ -50,6 +50,23 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 
 ## M5 · API documentation and deployment
 
+- Dates worked: Nov 29, 2026 Time spent: 5 hours
+- Goal: Publish an accurate, usable contract for API clients and make the service deployable.
+- What I built: Completed the OpenAPI 3.0.3 paths for all API operations, served `/openapi.json` and Swagger UI, and documented the existing Render Blueprint and production startup.
+- Evidence: The spec parses as YAML and the local docs routes return HTTP 200; it documents 28 operations across 21 paths.
+- Decision I made and why: Keep `src/docs/openapi.yaml` as the single hand-maintained contract and generate the markdown API reference from it, so Swagger and the portfolio reference share one source.
+
 ## M6 · The SE1 portfolio and the release
 
+- Dates worked: Nov 29, 2026 Time spent: 3 hours
+- Goal: Hand SE2 a portfolio and documentation that match the migrated schema and running API.
+- What I built: The technical specification, generated data dictionary and API reference, role-based user guide, SE2 handoff, six diagram sources and PNG exports, release notes, and README links.
+- Evidence: The data dictionary covers all ten migrated application tables and preserves column descriptions across generation runs.
+- Decision I made and why: Document the migrated database and implemented routes rather than copying the earlier design, including legacy tables and known deployment limits.
+
 ## M7 · The Test Report
+
+- Dates worked: Nov 29, 2026 Time spent:3 hours
+- Goal: Verify the release documentation, API contract, gameplay flows, and deployment.
+- Evidence: `npm test` passed all 24 tests across 8 suites; `npm run test:coverage` reported 88.41% line coverage. The Postman collection has 103 saved requests; the check ran 102 requests and passed all 103 assertions with zero failures. `npm run check` finished with 54 passes and zero failures across A–O.
+- Result: The check's separate coverage summary was 88.31%. Criterion G showed a non-failing warning because 10 of 15 existing commit messages use a conventional type prefix.

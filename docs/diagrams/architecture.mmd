@@ -1,0 +1,20 @@
+flowchart LR
+  client[Player, host, admin, and Hub clients]
+  edge[Express app]
+  security[Helmet and CORS]
+  routes[Versioned routes]
+  guards[Authentication, role guards, and validators]
+  controllers[HTTP controllers]
+  services[Business and gameplay services]
+  repositories[Sequelize repositories]
+  models[Sequelize models and associations]
+  database[(PostgreSQL)]
+  files[(Local uploads/covers)]
+  static[Static upload route]
+
+  client --> edge --> security --> routes --> guards --> controllers
+  controllers --> services --> repositories --> models --> database
+  controllers --> files
+  client --> static --> files
+  controllers -. application errors .-> errorHandler[Central error handler]
+  routes -. OpenAPI spec .-> swagger[Swagger UI and /openapi.json]

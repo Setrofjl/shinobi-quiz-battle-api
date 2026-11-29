@@ -1,0 +1,32 @@
+flowchart TD
+  waiting[Host creates WAITING session]
+  join[Players join while session is WAITING]
+  ready{Question set has a question?}
+  start[Host starts session]
+  timer[Server sets ten-minute timer and player positions]
+  current[Player requests current question]
+  answer[Player submits current choice]
+  correct{Choice is correct?}
+  reward[Server creates five-second reward round]
+  claim{Player claims a valid object in time?}
+  chakra[Apply server-defined Chakra change, floor at zero]
+  advance[Advance this player's question position]
+  wrap{Last question in set?}
+  nextRound[Wrap player to first question in next round]
+  continue[Continue this player's round]
+  ended{Ten-minute timer ended?}
+  close[Close expired session lazily]
+  result[Hub results include seated players who answered at least once]
+
+  waiting --> join --> ready
+  ready -- No --> waiting
+  ready -- Yes --> start --> timer --> current --> answer --> correct
+  correct -- Yes --> reward --> claim
+  claim -- Yes --> chakra --> advance
+  claim -- No --> advance
+  correct -- No --> advance
+  advance --> wrap
+  wrap -- Yes --> nextRound --> ended
+  wrap -- No --> continue --> ended
+  ended -- No --> current
+  ended -- Yes --> close --> result

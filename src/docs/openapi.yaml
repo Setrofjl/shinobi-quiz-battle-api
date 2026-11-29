@@ -50,10 +50,10 @@ components:
           example:
             error:
               code: VALIDATION_FAILED
-              message: title must be 3 to 150 characters long
+              message: title must be 3 to 100 characters long
               details:
                 - field: title
-                  message: title must be 3 to 150 characters long
+                  message: title must be 3 to 100 characters long
     Unauthorized:
       description: No login, or the token is not valid
       content:
@@ -161,8 +161,8 @@ paths:
             application/json:
               example:
                 status: ok
-                service: aklat-arena-api
-                version: 1.4.0
+                service: shinobi-quiz-battle-api
+                version: 1.0.0
                 database: up
                 uptime_seconds: 42
                 timestamp: 2026-11-25T02:00:00.000Z
@@ -181,10 +181,10 @@ paths:
               example:
                 slug: shinobi-quiz-battle
                 name: Shinobi Quiz Battle
-                team: SorSU BSCS 3-1 - Group 2
+                team: GROUP 2
                 developer: Setrofjl
-                description: A multiplayer quiz battle with Chakra rewards and Ninja Ranks.
-                min_players: 2
+                description: A fast-paced quiz battle game where players compete to answer questions correctly and quickly.
+                min_players: 1
                 max_players: 30
                 version: 1.0.0
   /results:
@@ -203,16 +203,42 @@ paths:
             format: date-time
       responses:
         "200":
-          description: The finished games
-          oldest first: null
+          description: Finished games ordered by end time, with players and podium
+          content:
+            application/json:
+              example:
+                game: shinobi-quiz-battle
+                developer: Setrofjl
+                generated_at: 2026-11-25T02:10:00.000Z
+                results:
+                  - session_code: "123456"
+                    started_at: 2026-11-25T02:00:00.000Z
+                    ended_at: 2026-11-25T02:10:00.000Z
+                    players:
+                      - school_id: "2099-0001"
+                        nickname: Maria
+                        score: 35
+                        completed: true
+                        rank: 1
+                    podium:
+                      - rank: 1
+                        school_id: "2099-0001"
+                        nickname: Maria
+                        score: 35
         "400":
-          $ref: "#/components/responses/BadRequest"
+          description: since must be a parseable date and time
+          content:
+            application/json:
+              example:
+                error:
+                  code: INVALID_SINCE
+                  message: since must be a date and time.
         "401":
           description: The X-Hub-Key header is missing or wrong
   /sessions:
     post:
       tags:
-        - Gameplay
+        - Sessions
       summary: Create a waiting game session
       security:
         - bearerAuth: []
@@ -241,7 +267,7 @@ paths:
   /sessions/{code}:
     get:
       tags:
-        - Gameplay
+        - Sessions
       summary: Read session status and timing
       parameters:
         - name: code
@@ -256,7 +282,7 @@ paths:
           $ref: "#/components/responses/NotFound"
     patch:
       tags:
-        - Gameplay
+        - Sessions
       summary: Start or close a session as its host
       security:
         - bearerAuth: []
@@ -289,7 +315,7 @@ paths:
   /sessions/{code}/players:
     post:
       tags:
-        - Gameplay
+        - Sessions
       summary: Join a waiting session
       security:
         - bearerAuth: []
@@ -312,6 +338,8 @@ paths:
                 avatar:
                   type: string
       responses:
+        "200":
+          description: Existing player seat restored on rejoin
         "201":
           description: Player seat created
         "401":
@@ -320,7 +348,7 @@ paths:
           $ref: "#/components/responses/Conflict"
     get:
       tags:
-        - Gameplay
+        - Sessions
       summary: List seated players
       parameters:
         - name: code
@@ -608,6 +636,7 @@ paths:
                 cover:
                   type: string
                   format: binary
+                  description: One PNG or JPEG file, at most 1 MB.
       responses:
         "200":
           description: Cover uploaded and cover_url returned
@@ -619,6 +648,8 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "413":
+          description: The uploaded image exceeds 1 MB
   /question-sets/{id}/questions:
     get:
       tags:
@@ -631,6 +662,21 @@ paths:
           in: path
           required: true
           schema: { type: integer }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [questionId, position, text, type] }
+        - name: order
+          in: query
+          schema: { type: string, enum: [ASC, DESC] }
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 100 }
       responses:
         "200":
           description: Questions and choices
@@ -657,18 +703,22 @@ paths:
           application/json:
             schema:
               type: object
-              required: [prompt, choices]
+              required: [text, type, timeLimit, choices]
               properties:
-                prompt: { type: string, minLength: 3 }
+                text: { type: string, minLength: 1, maxLength: 2000 }
+                type: { type: string, minLength: 1, maxLength: 30 }
+                timeLimit: { type: integer, minimum: 1, maximum: 600 }
                 choices:
                   type: array
                   minItems: 2
+                  maxItems: 8
                   items:
                     type: object
-                    required: [choiceText, isCorrect]
+                    required: [text, isCorrect]
                     properties:
-                      choiceText: { type: string, minLength: 1 }
+                      text: { type: string, minLength: 1, maxLength: 255 }
                       isCorrect: { type: boolean }
+              description: Exactly one choice must have isCorrect set to true.
       responses:
         "201":
           description: Question and choices created
@@ -703,15 +753,20 @@ paths:
             schema:
               type: object
               properties:
-                prompt: { type: string, minLength: 3 }
+                text: { type: string, minLength: 1, maxLength: 2000 }
+                type: { type: string, minLength: 1, maxLength: 30 }
+                timeLimit: { type: integer, minimum: 1, maximum: 600 }
                 choices:
                   type: array
+                  minItems: 2
+                  maxItems: 8
                   items:
                     type: object
+                    required: [text, isCorrect]
                     properties:
-                      choice_id: { type: integer }
-                      choiceText: { type: string, minLength: 1 }
+                      text: { type: string, minLength: 1, maxLength: 255 }
                       isCorrect: { type: boolean }
+              description: If choices is supplied, exactly one choice must be correct.
       responses:
         "200":
           description: Updated question
@@ -913,16 +968,8 @@ paths:
       tags:
         - Sessions
       summary: List game sessions using the legacy endpoint
-      parameters:
-        - name: status
-          in: query
-          schema: { type: string, enum: [WAITING, RUNNING, CLOSED] }
-        - name: page
-          in: query
-          schema: { type: integer, minimum: 1, default: 1 }
-        - name: limit
-          in: query
-          schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
       responses:
         "200":
-          description: Legacy session listing
+          description: All legacy game sessions
+        "400":
+          description: Query parameters are not supported

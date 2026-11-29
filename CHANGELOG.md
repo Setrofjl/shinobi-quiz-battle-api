@@ -2,31 +2,54 @@
 
 All notable changes, newest first.
 
-## [Week 14] - 2026-11-27
+## [1.0.0] - SE1 final
 
 ### Added
-- Automated Jest unit and HTTP tests against a separate `<DB_NAME>_test` database.
-- `npm test` and `npm run test:coverage`: 24 tests passing, 89.16% line coverage.
-- CORS allow-list tests for listed and unlisted origins.
-- `start:render` and `render.yaml` for migration, first-admin creation, and server startup without seeders.
-- README instructions for running the tests.
+- Technical specification, data dictionary, API reference, user guide and SE2 handoff in `docs/`.
+- Six diagrams in `docs/diagrams/`, updated to match the code.
+- `docs:dictionary` and `docs:api` scripts that generate the data dictionary and API reference.
+- Portfolio links and the completed development journey in the README.
 
 ### Changed
-- `app.js`: added `trust proxy`, Helmet, and origin-restricted CORS.
-- `env.js`: supports `DATABASE_URL` with optional SSL via `DB_SSL=true`; test mode targets a separate `_test` database.
+- Documentation now describes the system as built, not the Week 6 design.
+- Package version and API documentation version are 1.0.0.
 
-### Security
-- No secrets are stored in `render.yaml`; `JWT_SECRET` is generated and other secrets are set manually.
-- CORS limits which browser origins can read responses; `/results` remains protected by the Hub key.
+### Notes
+- Live API: https://shinobi-quiz-battle-gipanao-john.onrender.com/api/v1
+- Tests: 24 passing, 88.41% line coverage.
+- Release check: A–O passed (54 passed, 0 failed); Postman ran 102 requests, 103 tests, 0 failed.
+- The check reports a non-failing G warning: 10 of 15 existing commit messages use a conventional type prefix.
 
-## [x.y.z] (Weeks 15 to 16): [Your summary]
-- [Your change]
+## Week 15 — OpenAPI documentation
 
-## [x.y.z] (Week 13): [Your summary]
-- [Your change]
+### Added
+- OpenAPI 3.0.3 specification, machine-readable `/openapi.json`, and interactive Swagger UI at `/docs/`.
 
-## [x.y.z] (Week 12): [Your summary]
-- [Your change]
+The Render Blueprint and production startup are recorded under Week 14.
 
-## 1.0.0 (Weeks 10 to 11): foundation
-- [Your change]
+## Week 14 — Gameplay, tests, and production preparation
+
+### Added
+- Ten-minute sessions, player-specific question progress, round-based answers, timed reward claims, Chakra scoring, Ninja Ranks, and completed-game Hub results.
+- Jest unit and HTTP tests, test-database isolation, CORS allow-list behavior, and coverage reporting.
+
+### Changed
+- Helmet and proxy-aware configuration protect the API; production uses `DATABASE_URL` and optional PostgreSQL SSL.
+
+## Week 13 — Question bank
+
+### Added
+- Host-owned question sets with paginated listing, nested normalized choices, transactional question writes, and PNG/JPEG cover uploads.
+- Frozen question sets after they are used by a game.
+
+## Week 12 — Accounts and roles
+
+### Added
+- Password registration and login, bearer JWT authentication, current-account lookup, admin user listing, and role changes.
+- Password hashes, seeded demo users, and authorization guards.
+
+## Weeks 10–11 — API and database foundation
+
+### Added
+- Express API, PostgreSQL/Sequelize schema and migrations, seed data, game/session endpoints, and Library Game Hub contract endpoints.
+- Request validation and consistent API error responses.
