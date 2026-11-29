@@ -1,55 +1,79 @@
 # Changelog
 
-All notable changes, newest first.
+Notable project changes, newest first.
 
-## [1.0.0] - SE1 final
+## [Week 15] - API documentation and deployment
 
 ### Added
-- Technical specification, data dictionary, API reference, user guide and SE2 handoff in `docs/`.
-- Six diagrams in `docs/diagrams/`, updated to match the code.
-- `docs:dictionary` and `docs:api` scripts that generate the data dictionary and API reference.
-- Portfolio links and the completed development journey in the README.
+- OpenAPI 3 documentation in `src/docs/openapi.yaml`, covering 31 operations with request parameters, examples, success and error responses, reusable schemas, `bearerAuth`, and `hubKey`.
+- Public Swagger UI at `/api/v1/docs/` and JSON at `/api/v1/openapi.json`, mounted before authenticated routes.
+- `tests/api/docs.api.test.js`, which verifies the OpenAPI document, at least 30 documented operations, and the Swagger UI.
+- Full automated suite now has 27 passing tests across 9 suites and 88.41% line coverage.
+- README API reference and Render deployment instructions, free-plan notes, and the check badge.
+- A `Render` Postman environment template with the target `baseUrl` and empty secret fields.
+
+### Changed
+- `sequelize-cli` is a production dependency so Render can run migrations from `start:render`.
+- Question-authoring response choices omit the correctness boolean; the editor response retains `correct_index`, and gameplay questions never expose answer correctness.
+
+### Notes
+- The configured Render hostname returned HTTP 404 during the health check. This workspace has not provisioned the Blueprint, received the four private environment values, recorded a database expiry date, or run a game against a live Render database. Those steps remain pending in the Render dashboard.
+
+## [Week 14] - Server preparation and automated tests
+
+### Added
+- Jest unit tests and Supertest HTTP tests against a separate `<DB_NAME>_test` database.
+- `npm test` and `npm run test:coverage`: 24 tests passing, 89.16% line coverage.
+- CORS allow-list tests for listed and unlisted origins.
+- `start:render` and `render.yaml` for migration, first-admin creation, and server startup without seeders.
+- README instructions for running the tests.
 
 ### Changed
 - Documentation now describes the system as built, not the Week 6 design.
 - Package version and API documentation version are 1.0.0.
 
-### Notes
-- Live API: https://shinobi-quiz-battle-gipanao-john.onrender.com/api/v1
-- Tests: 24 passing, 88.41% line coverage.
-- Release check: A–O passed (54 passed, 0 failed); Postman ran 102 requests, 103 tests, 0 failed.
-- The check reports a non-failing G warning: 10 of 15 existing commit messages use a conventional type prefix.
+### Security
+- No secret values are stored in `render.yaml`; `JWT_SECRET` is generated and other secrets are set manually.
+- CORS limits which browser origins can read responses; `/results` remains protected by the Hub key.
 
-## Week 15 — OpenAPI documentation
+## [Week 13] - Question bank and gameplay
 
 ### Added
-- OpenAPI 3.0.3 specification, machine-readable `/openapi.json`, and interactive Swagger UI at `/docs/`.
-
-The Render Blueprint and production startup are recorded under Week 14.
-
-## Week 14 — Gameplay, tests, and production preparation
-
-### Added
-- Ten-minute sessions, player-specific question progress, round-based answers, timed reward claims, Chakra scoring, Ninja Ranks, and completed-game Hub results.
-- Jest unit and HTTP tests, test-database isolation, CORS allow-list behavior, and coverage reporting.
+- Paginated question-set and question lists with allow-listed sorting, bounded search, eager-loaded questions, nested choices, and transactional writes.
+- Cover upload endpoint for PNG/JPEG images up to 1 MB, using server-generated filenames.
+- Server-authoritative ten-minute sessions, individual question progress, repeated rounds, and one answer per player/question/round.
+- Five-second Reward Rounds (Balloon +10, Chest +25, Bomb -10 Chakra), transactional Chakra updates with a zero floor, and competition-ranked Ninja Ranks.
+- Hub results based on the completion rule: seated at game end and answered at least one question.
+- Postman Question bank and Play a whole game folders; the collection contains 103 requests.
 
 ### Changed
-- Helmet and proxy-aware configuration protect the API; production uses `DATABASE_URL` and optional PostgreSQL SSL.
+- No Week 7 endpoints were dropped. Session updates start/close games; gameplay progress is server-owned.
+- Gameplay question responses omit answer correctness; clients submit IDs only.
 
-## Week 13 — Question bank
-
-### Added
-- Host-owned question sets with paginated listing, nested normalized choices, transactional question writes, and PNG/JPEG cover uploads.
-- Frozen question sets after they are used by a game.
-
-## Week 12 — Accounts and roles
+## [Week 12] - Accounts, passwords and tokens
 
 ### Added
-- Password registration and login, bearer JWT authentication, current-account lookup, admin user listing, and role changes.
-- Password hashes, seeded demo users, and authorization guards.
+- Password-hash migration and demo-password seeder while retaining the Week 10 demo data.
+- bcrypt password hashing, JWT login, registration as PLAYER, authenticated profile, and administrator account/role routes.
+- Role and input validation, and user serialization that omits password hashes.
 
-## Weeks 10–11 — API and database foundation
+### Changed
+- Replaced the temporary `X-Demo-User` identity with `Authorization: Bearer <token>`.
+
+### Security
+- Unknown school IDs and wrong passwords return the same 401 error; unauthenticated callers receive 401 and authenticated callers without permission receive 403.
+
+## [Week 11] - CRUD and route protection
 
 ### Added
-- Express API, PostgreSQL/Sequelize schema and migrations, seed data, game/session endpoints, and Library Game Hub contract endpoints.
-- Request validation and consistent API error responses.
+- CRUD routes and request validation for the initial game resources.
+- Role-based route guards using the temporary `X-Demo-User` identity.
+
+### Changed
+- The temporary identity mechanism was replaced by JWT authentication in Week 12.
+
+## [Week 10] - Database and demo data
+
+### Added
+- PostgreSQL/Sequelize models and migrations for accounts, question sets, game sessions, players, questions, and answers.
+- Demo seed data for accounts, questions, and a finished game used by the Hub results endpoint.
