@@ -1,5 +1,7 @@
 # Shinobi Quiz Battle API
 
+
+live API:https://shinobi-quiz-battle-gipanao-john.onrender.com/api/v1
 Backend API for Shinobi Quiz Battle, a tournament game for the SorSU Bulan Campus library. This repository uses Node.js 22, Express 5, PostgreSQL, Sequelize 6, and the Sequelize CLI.
 
 Developer: Gipanao John Lawrenze Fortes (Setrofjl), BSCS 3-1 · Game concept: Group 2.
