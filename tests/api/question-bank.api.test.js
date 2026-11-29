@@ -106,6 +106,7 @@ describe('question bank', () => {
     expect(included.body.questions).toHaveLength(1);
     expect(included.body.questions[0].id).toBe(questionId);
     expect(included.body.questions[0].choices).toHaveLength(3);
+    expect(JSON.stringify(included.body.questions)).not.toMatch(/is_correct/i);
     expect(statements.filter((statement) => statement.includes('FROM "QuestionSet"'))).toHaveLength(1);
 
     const updated = await request(app)
@@ -152,6 +153,7 @@ describe('question bank', () => {
       .set('Authorization', host)
       .send({ ...validBody, choices: validBody.choices.map((choice) => ({ ...choice, isCorrect: true })) });
     expect(twoCorrect.status).toBe(400);
+    expect(twoCorrect.body.error.code).toBe('VALIDATION_FAILED');
 
     const playerWrite = await request(app)
       .post(`/api/v1/question-sets/${setId}/questions`)

@@ -13,7 +13,7 @@
 
 ## Screens and the endpoints they use
 
-| Screen | Endpoints |
+| Screen or flow | Endpoints |
 |---|---|
 | Register and sign in | `POST /auth/register`, `POST /auth/login`, `GET /auth/me` |
 | Host question library | `GET/POST /question-sets`, `GET/PATCH/DELETE /question-sets/{id}`, question routes under `/question-sets/{id}/questions`, `PUT /question-sets/{id}/cover` |
@@ -21,7 +21,7 @@
 | Admin account management | `GET /users`, `PATCH /users/{id}/role` |
 | Hub results | `GET /results?since={ISO-date-time}` with `X-Hub-Key` |
 
-## Known limits and the SE2 backlog
+Protected calls need the bearer token. Session status, player list, and leaderboard are public by join code. `/results` is not a frontend endpoint; it is for the Library Game Hub and requires the shared key.
 
 * Free web service sleeps after 15 minutes idle.
 * Free PostgreSQL database expires 30 days after creation.

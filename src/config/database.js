@@ -5,11 +5,13 @@ const env = require('./env');
 if (env.db.url) process.env.SEQUELIZE_DATABASE_URL = env.db.url;
 
 const settings = {
-  username: env.db.user,
-  password: env.db.password,
-  database: env.db.name,
-  host: env.db.host,
-  port: env.db.port,
+  ...(env.databaseUrl ? { use_env_variable: 'DATABASE_URL' } : {
+    username: env.db.user,
+    password: env.db.password,
+    database: env.db.name,
+    host: env.db.host,
+    port: env.db.port,
+  }),
   dialect: 'postgres',
   logging: false,
   ...(env.db.url ? {
@@ -21,6 +23,9 @@ const settings = {
   // so running "db:seed:all" twice does not insert the data twice.
   seederStorage: 'sequelize',
   pool: { max: 10, min: 0, idle: 10000 },
+  ...(env.db.ssl ? {
+    dialectOptions: { ssl: { require: true, rejectUnauthorized: false } },
+  } : {}),
 };
 
 module.exports = {

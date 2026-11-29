@@ -8,11 +8,11 @@ Shinobi Quiz Battle is a classroom quiz tournament for SorSU Bulan Campus. Playe
 
 ## 2. Architecture
 
-![Architecture](diagrams/architecture.png)
+![Request and application architecture](diagrams/architecture.png)
 
 A request passes through Express proxy settings, Helmet, CORS, JSON parsing, then `/api/v1` routes. Protected routes resolve a bearer token into `req.user`; route validators check input, controllers translate HTTP to service calls, services enforce game rules, repositories perform Sequelize reads/writes, and the error middleware formats failures.
 
-| Layer | Folder | Responsibility | Never |
+| Layer | Folder | Responsibility | Must not |
 |---|---|---|---|
 | Routes | `src/routes` | Bind HTTP verbs and paths to middleware and controllers. | Contain database queries or game policy. |
 | Validators | `src/validators` | Validate request fields, pagination, and choice rules. | Trust client-supplied identity or ownership. |
@@ -25,13 +25,13 @@ A request passes through Express proxy settings, Helmet, CORS, JSON parsing, the
 
 The database has nine application tables: `Answer`, `Choice`, `GameSession`, `Player`, `Question`, `QuestionSet`, `RewardObject`, `RewardRound`, and `users`. See the [generated data dictionary](data-dictionary.md) for every column.
 
-![ERD](diagrams/erd.png)
+The database has ten application tables. See the [generated data dictionary](data-dictionary.md) for every table, column, type, nullability, default, and database rule.
 
 Migrations define primary keys and foreign keys; account school IDs and emails, session join codes, player nicknames per session, and player seats per account/session are unique. Foreign-key and unique violations are translated by `src/errors/constraint-map.js`; unmapped constraints return the standard conflict error. `RewardRound`, `RewardObject`, and `Answer` are present in the schema and demo data, but this API does not expose gameplay routes for creating them. The API uses `Player.chakra` as the score and calculates numeric Ninja rank positions for completed players in results; it does not define named rank tiers.
 
 ## 4. Security
 
-| Concern | Decision |
+| Concern | Implementation |
 |---|---|
 | Passwords | Store bcrypt hashes only; the original password is never persisted or returned. |
 | Login and tokens | Login returns a signed JWT; protected requests use `Authorization: Bearer <token>`. Invalid and unknown account credentials share one 401 response. |

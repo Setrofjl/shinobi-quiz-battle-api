@@ -3,6 +3,10 @@
 // The test database is rebuilt from the migrations and the seed data every run,
 // so every test run starts from the same, known rows.
 const { execSync } = require('child_process');
+const { Client } = require('pg');
+require('dotenv').config({ quiet: true });
+const baseDatabaseUrl = process.env.DATABASE_URL || null;
+const env = require('../../src/config/env');
 
 module.exports = async () => {
   const run = (command) => execSync(command, { stdio: 'pipe', env: { ...process.env, NODE_ENV: 'test' } });
@@ -11,7 +15,21 @@ module.exports = async () => {
   } catch (error) {
     if (!/already exists/i.test(String(error.stderr || error.message))) throw error;
   }
+  const client = new Client({
+    ...(env.databaseUrl ? { connectionString: connection.toString() } : { ...connection, database: 'postgres' }),
+    ...(env.db.ssl ? { ssl: { rejectUnauthorized: false } } : {}),
+  });
+  await client.connect();
+  try {
+    await client.query(`CREATE DATABASE "${env.db.name.replace(/"/g, '""')}"`);
+  } catch (error) {
+    if (error.code !== '42P04') throw error;
+  } finally {
+    await client.end();
+  }
+
   run('node scripts/db-wipe.js');
   run('npx sequelize-cli db:migrate');
   run('npx sequelize-cli db:seed:all');
+  if (baseDatabaseUrl) process.env.DATABASE_URL = baseDatabaseUrl;
 };

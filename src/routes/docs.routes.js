@@ -14,6 +14,23 @@ spec.info.version = pkg.version;       // one version number, kept in package.js
 
 const router = Router();
 router.get('/openapi.json', (req, res) => res.json(spec));
-router.use('/docs', swaggerUi.serve, swaggerUi.setup(spec, { customSiteTitle: 'AklatArena API docs' }));
+router.use('/docs', swaggerUi.serve, swaggerUi.setup(spec, {
+  customSiteTitle: 'Shinobi Quiz Battle API docs',
+  customCss: [
+    'body { background: #111827; }',
+    '.swagger-ui { color: #d1d5db; }',
+    '.swagger-ui .topbar { background: #111827; border-bottom: 1px solid #374151; }',
+    '.swagger-ui .scheme-container { background: #1f2937; box-shadow: none; }',
+    '.swagger-ui .info { margin: 30px 0; }',
+    '.swagger-ui .opblock-tag { color: #f9fafb; border-bottom: 1px solid #374151; }',
+    '.swagger-ui .opblock { border-radius: 6px; box-shadow: none; }',
+    '.swagger-ui .opblock .opblock-summary-description { color: #111827; }',
+    '.swagger-ui .opblock-description-wrapper p,',
+    '.swagger-ui .responses-inner h4,',
+    '.swagger-ui .responses-inner h5,',
+    '.swagger-ui table thead tr td,',
+    '.swagger-ui table thead tr th { color: #d1d5db; }',
+  ].join('\n')
+}));
 
 module.exports = router;

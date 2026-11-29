@@ -14,10 +14,10 @@ info:
     name: Setrofjl
 servers:
   - url: /api/v1
-    description: This server
+    description: This API
 tags:
-  - name: Hub Contract
-    description: The endpoints every game provides to the Library Game Hub
+  - name: Hub
+    description: Public game metadata, health, and Hub results
   - name: Accounts
   - name: Users
   - name: Question Sets
@@ -31,69 +31,130 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: The token from POST /auth/login
+      description: Paste the token returned by POST /auth/login.
     hubKey:
       type: apiKey
       in: header
       name: X-Hub-Key
-      description: The key the Library Game Hub sends
+      description: Library Game Hub API key.
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: Positive 32-bit integer resource ID.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 2147483647
+      example: 12
+    QuestionId:
+      name: questionId
+      in: path
+      required: true
+      description: Positive 32-bit integer question ID.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 2147483647
+      example: 34
+    Code:
+      name: code
+      in: path
+      required: true
+      description: Six digits; the first digit cannot be zero.
+      schema:
+        type: string
+        pattern: "^[1-9][0-9]{5}$"
+      example: "418263"
   responses:
     BadRequest:
-      description: The request is malformed (a field, the URL or the JSON itself)
+      description: Invalid input, malformed JSON, or an invalid query parameter.
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/Error"
+            $ref: "#/components/schemas/ErrorResponse"
           example:
             error:
               code: VALIDATION_FAILED
-              message: title must be 3 to 150 characters long
+              message: title must be 3 to 100 characters long
               details:
                 - field: title
-                  message: title must be 3 to 150 characters long
+                  message: title must be 3 to 100 characters long
     Unauthorized:
-      description: No login, or the token is not valid
+      description: Authentication is missing or invalid.
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/Error"
+            $ref: "#/components/schemas/ErrorResponse"
           example:
             error:
               code: AUTH_REQUIRED
               message: "Log in first: send the header Authorization: Bearer <token>."
     Forbidden:
-      description: Logged in, but not allowed to do this
+      description: The authenticated caller is not allowed to perform this operation.
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/Error"
+            $ref: "#/components/schemas/ErrorResponse"
           example:
             error:
               code: FORBIDDEN
-              message: This question set belongs to another host.
+              message: You may only change resources you own.
     NotFound:
-      description: That thing does not exist
+      description: The requested resource does not exist.
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/Error"
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              code: SESSION_NOT_FOUND
+              message: No session has that code.
     Conflict:
-      description: Well formed and allowed, but it clashes with the current state
+      description: The request conflicts with an existing resource or current game state.
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/Error"
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              code: CONFLICT
+              message: The request conflicts with the current state.
+    PayloadTooLarge:
+      description: The uploaded file exceeds the one-megabyte limit.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              code: FILE_TOO_LARGE
+              message: cover must be at most 1 MB
+    InternalError:
+      description: Unexpected server error.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              code: INTERNAL_ERROR
+              message: Something went wrong on the server.
+    ServiceUnavailable:
+      description: The API is running but its database health check failed.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Health"
   schemas:
-    Error:
+    ErrorResponse:
       type: object
-      required:
-        - error
+      required: [error]
       properties:
         error:
           type: object
-          required:
-            - code
-            - message
+          required: [code, message]
           properties:
             code:
               type: string
@@ -111,27 +172,58 @@ components:
                     type: string
     User:
       type: object
+      required: [user_id, school_id, full_name, email, role]
       properties:
         user_id:
           type: integer
           example: 1
         school_id:
           type: string
-          example: 2099-0001
+          example: "2099-0001"
         full_name:
           type: string
           example: Maria Ong
         email:
           type: string
           format: email
+          example: maria@example.test
         role:
           type: string
-          enum:
-            - PLAYER
-            - HOST
-            - ADMIN
+          enum: [PLAYER, HOST, ADMIN]
+          example: HOST
+    UserResponse:
+      type: object
+      required: [user]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+    LoginResponse:
+      type: object
+      required: [token, token_type, expires_in, user]
+      properties:
+        token:
+          type: string
+          description: JWT access token.
+        token_type:
+          type: string
+          enum: [Bearer]
+        expires_in:
+          type: integer
+          description: Token lifetime in seconds.
+          example: 3600
+        user:
+          $ref: "#/components/schemas/User"
+    UsersResponse:
+      type: object
+      required: [users]
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
     Meta:
       type: object
+      required: [page, limit, total, pages]
       properties:
         page:
           type: integer
@@ -303,10 +395,22 @@ components:
           type: integer
         time_limit:
           type: integer
+<<<<<<< HEAD
+=======
+          description: Session model field in seconds; gameplay always lasts ten minutes.
+          example: 600
+>>>>>>> f1a3b11fa61e3ae07b982dfb495e1652e5618c82
         started_at:
           type: string
           format: date-time
           nullable: true
+<<<<<<< HEAD
+=======
+        ends_at:
+          type: string
+          format: date-time
+          nullable: true
+>>>>>>> f1a3b11fa61e3ae07b982dfb495e1652e5618c82
         ended_at:
           type: string
           format: date-time
@@ -325,12 +429,12 @@ components:
 paths:
   /health:
     get:
-      tags:
-        - Hub Contract
-      summary: Is the API up, and can it reach the database?
+      tags: [Hub]
+      summary: Check API and database health
+      operationId: getHealth
       responses:
         "200":
-          description: Up
+          description: API and database are healthy.
           content:
             application/json:
               example:
@@ -341,157 +445,243 @@ paths:
                 uptime_seconds: 42
                 timestamp: 2026-11-25T02:00:00.000Z
         "503":
-          description: The database cannot be reached
+          $ref: "#/components/responses/ServiceUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
   /game-info:
     get:
-      tags:
-        - Hub Contract
-      summary: What the Hub shows about this game
+      tags: [Hub]
+      summary: Get the game card shown by the Hub
+      operationId: getGameInfo
       responses:
         "200":
-          description: The game card
+          description: Game information.
           content:
             application/json:
-              example:
-                slug: your-game-slug
-                name: Your Game
-                team: Your group (3-1)
-                developer: your-github-username
-                description: One sentence.
-                min_players: 2
-                max_players: 60
-                version: 1.0.0
+              schema:
+                $ref: "#/components/schemas/GameInfo"
+        "500":
+          $ref: "#/components/responses/InternalError"
   /results:
     get:
-      tags:
-        - Hub Contract
-      summary: Finished games, every player, and the podium (rule 7)
+      tags: [Hub]
+      summary: Get finished games and player results for the Hub
+      operationId: getResults
       security:
         - hubKey: []
       parameters:
         - name: since
           in: query
-          description: Only games that ended after this date and time
+          description: Return games that ended at or after this timestamp.
           schema:
             type: string
             format: date-time
+          example: "2026-11-27T00:00:00Z"
       responses:
         "200":
-          description: The finished games
-          oldest first: null
+          description: Finished games, completed players, ranks, and podiums.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Results"
         "400":
-          $ref: "#/components/responses/BadRequest"
+          description: since is not a valid date-time.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                error:
+                  code: INVALID_SINCE
+                  message: since must be a date and time.
         "401":
-          description: The X-Hub-Key header is missing or wrong
-  /auth/register:
-    post:
-      tags:
-        - Accounts
-      summary: Create a PLAYER account
-      description: A role in the body is ignored. Admins promote hosts with PATCH /users/{id}/role.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - school_id
-                - full_name
-                - email
-                - password
-              properties:
-                school_id:
-                  type: string
-                  pattern: ^\d{4}-\d{4}$
-                  example: 2099-3001
-                full_name:
-                  type: string
-                  minLength: 2
-                  maxLength: 100
-                  example: Nina Cruz
-                email:
-                  type: string
-                  format: email
-                  example: nina@aklatarena.test
-                password:
-                  type: string
-                  minLength: 8
-                  maxLength: 72
-                  description: At least one letter and one number
-                  example: Libro-2026
+          description: The X-Hub-Key header is missing or incorrect.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                error:
+                  code: HUB_KEY_REQUIRED
+                  message: Send the library key in the X-Hub-Key header.
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /game-session:
+    get:
+      tags: [Sessions]
+      summary: List sessions through the legacy session endpoint
+      operationId: listLegacySessions
+      description: Query parameters are not supported; any query string returns 400.
       responses:
-        "201":
-          description: Created
+        "200":
+          description: Raw session rows in session ID order.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LegacyGameSession"
+        "400":
+          description: A query parameter was supplied.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                error:
+                  code: UNSUPPORTED_QUERY_PARAMETER
+                  message: Query parameters are not supported.
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /openapi.json:
+    get:
+      tags: [Documentation]
+      summary: Download the OpenAPI document
+      operationId: getOpenApiDocument
+      responses:
+        "200":
+          description: OpenAPI 3 JSON document.
           content:
             application/json:
               schema:
                 type: object
+                required: [openapi, info, paths, components]
                 properties:
-                  user:
-                    $ref: "#/components/schemas/User"
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "409":
-          description: SCHOOL_ID_TAKEN or EMAIL_TAKEN
-  /auth/login:
+                  openapi:
+                    type: string
+                    example: 3.0.3
+                  info:
+                    type: object
+                  paths:
+                    type: object
+                  components:
+                    type: object
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /docs/:
+    get:
+      tags: [Documentation]
+      summary: Open interactive Swagger UI
+      operationId: getSwaggerUi
+      responses:
+        "200":
+          description: Swagger UI HTML page.
+          content:
+            text/html:
+              schema:
+                type: string
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /uploads/covers/{filename}:
+    get:
+      tags: [Question sets]
+      summary: Read a question-set cover image
+      operationId: getQuestionSetCover
+      parameters:
+        - name: filename
+          in: path
+          required: true
+          description: Server-generated image filename returned in cover_url.
+          schema:
+            type: string
+            pattern: "^set-[0-9]+-[0-9a-f-]+\\.(png|jpg)$"
+      responses:
+        "200":
+          description: PNG or JPEG cover image.
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /auth/register:
     post:
-      tags:
-        - Accounts
-      summary: School ID and password in, a token out
+      tags: [Accounts]
+      summary: Register a PLAYER account
+      operationId: registerAccount
+      description: New accounts are always created as PLAYER; any role value is ignored.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - school_id
-                - password
-              properties:
-                school_id:
-                  type: string
-                  example: 2099-0001
-                password:
-                  type: string
-                  example: Aklat-Demo-2026
+              $ref: "#/components/schemas/RegisterInput"
+            example:
+              school_id: "2099-3001"
+              full_name: Nina Cruz
+              email: nina@example.test
+              password: Libro-2026
       responses:
-        "200":
-          description: Logged in
+        "201":
+          description: Account created.
           content:
             application/json:
-              example:
-                token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIn0.sig
-                token_type: Bearer
-                expires_in: 1h
-                user:
-                  user_id: 1
-                  school_id: 2099-0001
-                  full_name: Maria Ong
-                  email: maria.ong@aklatarena.test
-                  role: HOST
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          description: School ID or email is already in use.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /auth/login:
+    post:
+      tags: [Accounts]
+      summary: Log in and receive a bearer token
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+            example:
+              school_id: "2099-0001"
+              password: Libro-2026
+      responses:
+        "200":
+          description: Login succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
-          description: INVALID_CREDENTIALS
-          the same answer for an unknown school ID and a wrong password: null
+          description: School ID or password is incorrect.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                error:
+                  code: INVALID_CREDENTIALS
+                  message: The school ID or password is incorrect.
+        "500":
+          $ref: "#/components/responses/InternalError"
   /auth/me:
     get:
-      tags:
-        - Accounts
-      summary: The account of the token
+      tags: [Accounts]
+      summary: Get the authenticated account
+      operationId: getCurrentAccount
       security:
         - bearerAuth: []
       responses:
         "200":
-          description: The account
+          description: Authenticated user profile.
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  user:
-                    $ref: "#/components/schemas/User"
+                $ref: "#/components/schemas/UserResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
   /users:

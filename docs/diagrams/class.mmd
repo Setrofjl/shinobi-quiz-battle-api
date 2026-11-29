@@ -66,6 +66,7 @@ classDiagram
   User "1" --> "0..*" QuestionSet : owns
   User "1" --> "0..*" GameSession : hosts
   User "1" --> "0..*" Player : occupies
+<<<<<<< HEAD
   QuestionSet "1" --> "0..*" Question : contains
   QuestionSet "1" --> "0..*" GameSession : selected for
   GameSession "1" --> "0..*" Player : seats
@@ -74,3 +75,14 @@ classDiagram
   Question "1" --> "0..*" Answer : answered in legacy schema
   Player "1" --> "0..*" RewardRound : recorded in legacy schema
   RewardRound "1" --> "0..*" RewardObject : contains
+=======
+  QuestionSet "1" --> "0..*" GameSession : used by
+  QuestionSet "1" --> "0..*" Question : contains
+  GameSession "1" --> "0..*" Player : enrolls
+  Question "1" --> "0..*" Choice : offers
+  Player "1" --> "0..*" Answer : submits
+  Question "1" --> "0..*" Answer : answered in rounds
+  Answer "1" --> "0..1" reward_rounds : may create
+  Player "1" --> "0..*" reward_rounds : claims
+  RewardRound_Legacy "1" --> "0..*" RewardObject_Legacy : legacy objects
+>>>>>>> f1a3b11fa61e3ae07b982dfb495e1652e5618c82

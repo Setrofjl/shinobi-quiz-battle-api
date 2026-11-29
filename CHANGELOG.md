@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes, newest first.
+Notable project changes, newest first.
 
 ## 1.0.0 (2026-11-29) - SE1 release
 

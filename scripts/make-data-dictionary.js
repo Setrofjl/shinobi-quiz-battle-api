@@ -6,6 +6,18 @@ const { QueryTypes } = require('sequelize');
 const { sequelize } = require('../src/models');
 
 const OUT = path.join(__dirname, '..', 'docs', 'data-dictionary.md');
+const TABLE_PURPOSES = {
+  Answer: 'Stores each selected response, its correctness, the selected choice, and the round.',
+  Choice: 'Stores the ordered answer options for each question and marks the correct option.',
+  GameSession: 'Stores a hosted game, its question set, join code, status, and schedule.',
+  Player: 'Stores one account seat in a session, including display identity, progress, and Chakra.',
+  Question: 'Stores a prompt and its legacy answer index within a question set.',
+  QuestionSet: 'Stores a host-owned quiz collection and its optional cover image URL.',
+  RewardObject: 'Legacy reward-object rows retained by the original schema.',
+  RewardRound: 'Legacy reward-round rows retained by the original schema.',
+  reward_rounds: 'Stores gameplay reward rounds, their available objects, claim time, and Chakra delta.',
+  users: 'Stores account identity, role, and the optional bcrypt password hash.',
+};
 const q = (sql) => sequelize.query(sql, { type: QueryTypes.SELECT });
 
 const descriptions = {
@@ -93,12 +105,14 @@ const tableDescriptions = {
 
 // "| table.column | ... | description |" lines of the old file, by table.column.
 function oldDescriptions() {
-  if (!fs.existsSync(OUT)) return {};
-  const found = {};
+  if (!fs.existsSync(OUT)) return { tables: {}, columns: {} };
+  const found = { tables: {}, columns: {} };
   let table = null;
   for (const line of fs.readFileSync(OUT, 'utf8').split('\n')) {
-    const heading = line.match(/^### `(\w+)`/);
+    const heading = line.match(/^### `([^`]+)`/);
     if (heading) table = heading[1];
+    const purpose = line.match(/^> \*\*Purpose:\*\* (.+)$/);
+    if (table && purpose) found.tables[table] = purpose[1];
     const cells = line.split('|').map((c) => c.trim());
     if (table && cells.length > 7 && cells[1].startsWith('`')) {
       const description = cells[cells.length - 2];
@@ -125,7 +139,11 @@ async function main() {
     for (const col of cols) {
       const type = col.len ? `${col.data_type}(${col.len})` : col.data_type;
       const rules = cons.filter((c) => c.col === col.column_name)
-        .map((c) => ({ p: 'PK', f: `FK ${c.def.replace(/^FOREIGN KEY \(\w+\) /, '')}`, u: `UNIQUE (${c.conname})`, c: `CHECK (${c.conname})` }[c.contype]))
+        .map((c) => ({ p: `PK (${c.conname})`, f: `FK ${c.def}`, u: `UNIQUE (${c.conname})`, c: `CHECK (${c.conname})` }[c.contype]))
+        .filter(Boolean)
+        .concat(indexes.filter((index) => index.cols.includes(col.column_name)).map((index) => (
+          `UNIQUE INDEX (${index.name}${index.predicate ? ` WHERE ${index.predicate}` : ''})`
+        )))
         .join('; ');
       const description = keep[`${table}.${col.column_name}`] ||
         (descriptions[table] && descriptions[table][col.column_name]) ||

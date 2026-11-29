@@ -27,6 +27,8 @@ npm run dev
 
 The API listens at `http://localhost:3001/api/v1` by default.
 
+Interactive API reference: [Swagger UI](http://localhost:3001/api/v1/docs/) · [OpenAPI JSON](http://localhost:3001/api/v1/openapi.json).
+
 > **Warning:** `npm run db:reset` and `npm run check` drop and rebuild the schema of the database configured in `.env`. Use a disposable development database or back up important data first.
 
 ## Environment
@@ -44,6 +46,10 @@ The API listens at `http://localhost:3001/api/v1` by default.
 | `JWT_SECRET` | (private local value) | Secret used to sign login tokens |
 | `JWT_EXPIRES_IN` | `1h` | Login token lifetime |
 | `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated allowed browser origins |
+| `ADMIN_SCHOOL_ID` | (optional) | Initial production administrator school ID |
+| `ADMIN_PASSWORD` | (optional) | Initial production administrator password (at least 12 characters) |
+
+When `DATABASE_URL` is set, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` are optional. `DB_SSL=true` enables PostgreSQL SSL. In test mode, the configured database name is suffixed with `_test`; test setup creates, migrates, and seeds this separate database.
 
 ## Database scripts
 
@@ -58,6 +64,19 @@ The API listens at `http://localhost:3001/api/v1` by default.
 | `npm run db:check` | Count rows in each table |
 | `npm run db:reset` | **Destructive:** empty schema, migrate, and reload seed data |
 | `npm run check` | **Destructive:** rebuilds the configured database and runs the Hub Contract checks |
+| `npm test` | Run Jest unit and HTTP tests against the separate `_test` database |
+| `npm run test:coverage` | Run the Jest suite and generate coverage |
+
+## How to run the tests
+
+Set the usual local PostgreSQL connection variables in `.env`, or set `DATABASE_URL`; test mode connects to `<DB_NAME>_test` (or appends `_test` to the URL database name) rather than the development or production database. Jest's global setup creates the test database if needed, rebuilds its schema, and loads demo data. Run:
+
+```powershell
+npm test
+npm run test:coverage
+```
+
+Never point `DB_NAME` or `DATABASE_URL` at a database containing data you need to keep when running destructive database scripts.
 
 ## Authentication and permissions
 
@@ -106,6 +125,10 @@ Base URL: `http://localhost:3001/api/v1`
 | PATCH | `/sessions/:code` | Session host or admin | 200 |
 | POST | `/sessions/:code/players` | Any known user | 201 new seat; 200 rejoin |
 | GET | `/sessions/:code/players` | Public | 200 |
+| GET | `/sessions/:code/question` | Seated player | 200 |
+| POST | `/sessions/:code/answers` | Seated player | 200 |
+| POST | `/sessions/:code/rewards` | Reward owner | 200 |
+| GET | `/sessions/:code/leaderboard?limit=10` | Public | 200 |
 
 ### Question sets
 
@@ -160,7 +183,7 @@ Content-Type: application/json
 }
 ```
 
-The server creates a six-digit join code and starts the session in `WAITING`. To start or close it, send `{"status":"RUNNING"}` or `{"status":"CLOSED"}` to `PATCH /sessions/:code`. Closing records `endTime`, which makes the game available from `/results`.
+The server creates a six-digit join code and starts the session in `WAITING`. To start or close it, send `{"status":"RUNNING"}` or `{"status":"CLOSED"}` to `PATCH /sessions/:code`. Starting records `started_at` and `ends_at` exactly 10 minutes apart, regardless of the legacy `timeLimit` request field. Starting also sets every seated player's first question and start time. A host may close a running game early; expired games are closed lazily by gameplay, session, leaderboard, and results requests.
 
 Join or rejoin:
 
@@ -171,10 +194,18 @@ Content-Type: application/json
 ```
 
 ```json
-{ "nickname": "Kushina" }
+{ "display_name": "Kushina", "avatar": "kushina" }
 ```
 
-New seats start with score 0 and the schema-required avatar value `default`. A returning account gets its original seat and score. New seats are accepted only in `WAITING` sessions, subject to the 30-player game limit and the one-running-game rule.
+An avatar can only be used once in a session. New seats start with 0 Chakra; a returning account gets its original seat and Chakra. The legacy `nickname` field is still accepted for existing clients and receives a unique generated default avatar when no avatar is supplied. New seats are accepted only in `WAITING` sessions, subject to the 30-player game limit and the one-running-game rule.
+
+### Gameplay, Chakra and Ninja Ranks
+
+After the host starts a game, each seated player uses their own `GET /sessions/:code/question` endpoint. The question and choices never include correctness. Submit only `{ "question_id": 1, "choice_id": 2 }` to `POST /sessions/:code/answers`; the server checks the current question and choice, records the answer, and advances the player's position. Skipping and answering a question twice in the same round return `409`. After the last question, the player wraps to question one in the next round.
+
+A correct answer creates a server-timed five-second Reward Round with server-generated Balloon (+10 Chakra), Chest (+25), and Bomb (-10) objects. Claim one by sending only `reward_round_id` and `object_id` to `/sessions/:code/rewards`. A claim after five seconds is marked claimed but grants zero Chakra; an unclaimed reward never changes Chakra. Chakra cannot fall below zero. Chakra changes and the claimed state are committed transactionally, and the server never accepts correctness, time, or reward values from the client.
+
+`GET /sessions/:code/leaderboard?limit=10` sorts by Chakra descending and returns `{ "data": [...], "meta": {...} }`. Tied positions share rank using competition ranking (1, 2, 2, 4) and the same Ninja Rank: Kage, Jonin, Chunin, then Genin. The final leaderboard remains available after the game closes.
 
 ### Hub Contract results
 
@@ -183,7 +214,7 @@ GET /api/v1/results
 X-Hub-Key: <the configured HUB_API_KEY>
 ```
 
-Only closed sessions with an end time appear in results. Missing or incorrect Hub keys receive 401.
+Only closed sessions with an end time appear in results. A player counts as completed if they were seated when the game ended and answered at least one question; `/results` uses this same rule. Missing or incorrect Hub keys receive 401. The `since` parameter filters on the game's end time.
 
 ### Errors
 
@@ -203,9 +234,33 @@ Errors use one response shape:
 
 Validation errors and malformed JSON return 400; missing identity returns 401; role or ownership violations return 403; missing resources return 404; database constraints and game-state conflicts return 409; unexpected failures return a generic 500 response.
 
+## Deploying to Render
+
+The versioned Blueprint is [`render.yaml`](./render.yaml). Sign in to Render with GitHub, choose **New → Blueprint**, select this repository, and apply the Blueprint. The service runs migrations, creates the first administrator, and starts the API; it deliberately does not run demo seeders. Render supplies `PORT`.
+
+Enter these four `sync: false` values in the Render service's Environment tab:
+
+- `HUB_API_KEY`: long random value supplied to the Library Game Hub.
+- `CORS_ORIGINS`: comma-separated allowed browser origins.
+- `ADMIN_SCHOOL_ID`: initial administrator's school ID.
+- `ADMIN_PASSWORD`: initial administrator password, at least 12 characters.
+
+Keep all four values out of the repository and exported Postman collection. `JWT_SECRET` is generated by the Blueprint, and `DATABASE_URL` comes from the Render database.
+
+Free-plan notes: the web service sleeps after 15 minutes without requests and may take about a minute to wake; the free PostgreSQL database expires 30 days after creation; there is no persistent disk, so uploaded cover pictures disappear when the service restarts. After creating the database, record its expiry date in the Journey. Check `https://<service-name>.onrender.com/api/v1/health` and confirm `database` is `up`.
+
+The `Render` Postman environment template is [`postman/Render.postman_environment.json`](./postman/Render.postman_environment.json). Fill in secrets locally after the service is deployed. The database starts empty: log in as the admin, register a host and two players, promote the host to `HOST`, create a question set and a short game, then read `/results` with the Hub key.
+
+| Deploy log says | Fix |
+|---|---|
+| `Missing required .env keys: ...` | Add each value in the service's Environment tab, then run Manual Deploy. |
+| `ECONNREFUSED 127.0.0.1:5432` | Ensure the application uses Render's `DATABASE_URL`. |
+| `sequelize-cli: not found` | Confirm `sequelize-cli` is in `dependencies`; Render runs migrations at startup. |
+| `Check line N: no answer within 2 minutes` | Wake the service, inspect Render logs, and deploy again if it crashed. |
+
 ## Postman
 
-Import [`postman/CS313 Week 11.postman_collection.json`](./postman/CS313%20Week%2011.postman_collection.json) into Postman. Set `baseUrl` if needed. The collection covers CRUD, authentication/ownership, invalid JSON, joining/rejoining, status transitions, capacity conflict, duplicate nickname mapping, and results.
+Import [`postman/CS313 Week 11.postman_collection.json`](./postman/CS313%20Week%2011.postman_collection.json) into Postman. Set `baseUrl` if needed and run the login folder first. The exported collection has 103 requests, including the **Play a whole game** folder for multiple players, reward claims and expiries, round wrapping, tie ranks, session closing, and Hub results.
 
 The capacity-full request is a manual-precondition case: populate its session with 30 distinct accounts before enabling it. For a fresh demo database, duplicate nickname is exercised with two different seeded players.
 
@@ -222,7 +277,7 @@ Jest creates and rebuilds a separate database named `<DB_NAME>_test`; the test s
 
 ## Existing game rules and tables
 
-A player completes a game after answering every question in its question set, whether answers are correct or incorrect. Final score is the player's Chakra total.
+A player counts as completed for `/results` after answering at least one question before the game ends. Final score and leaderboard order use the player's Chakra total.
 
 Database tables are defined by the Sequelize CLI migrations: `users`, `QuestionSet`, `GameSession`, `Player`, `Question`, `Choice`, `Answer`, `RewardRound`, and `RewardObject`. Sessions and players use the existing camel-case column names; the API maps those names into client-facing JSON.
 
