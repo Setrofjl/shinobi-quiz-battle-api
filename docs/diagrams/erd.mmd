@@ -1,0 +1,82 @@
+erDiagram
+  users {
+    int user_id PK
+    varchar school_id UK
+    varchar full_name
+    varchar email UK
+    varchar role
+    varchar password_hash
+  }
+  QuestionSet {
+    int questionSetId PK
+    int hostId FK
+    varchar title
+    varchar subject
+    varchar cover_url
+  }
+  GameSession {
+    int sessionId PK
+    int hostId FK
+    int questionSetId FK
+    varchar joinCode UK
+    varchar status
+    int timeLimit
+    datetime startTime
+    datetime endTime
+  }
+  Player {
+    int playerId PK
+    int sessionId FK
+    int user_id FK
+    varchar nickname
+    varchar avatar
+    int chakra
+  }
+  Question {
+    int questionId PK
+    int questionSetId FK
+    text text
+    varchar type
+    int correctIndex
+    int timeLimit
+    int position
+  }
+  Choice {
+    int choiceId PK
+    int questionId FK
+    int position
+    varchar text
+    boolean isCorrect
+  }
+  Answer {
+    int answerId PK
+    int playerId FK
+    int questionId FK
+    int selectedIndex
+    boolean isCorrect
+    datetime submittedAt
+  }
+  RewardRound {
+    int rewardRoundId PK
+    int playerId FK
+    int duration
+    int chakraEarned
+  }
+  RewardObject {
+    int rewardId PK
+    int rewardRoundId FK
+    varchar objectType
+    int chakraChange
+  }
+
+  users ||--o{ QuestionSet : owns
+  users ||--o{ GameSession : hosts
+  users ||--o{ Player : occupies
+  QuestionSet ||--o{ GameSession : selected_for
+  QuestionSet ||--o{ Question : contains
+  GameSession ||--o{ Player : seats
+  Question ||--o{ Choice : offers
+  Player ||--o{ Answer : submits
+  Question ||--o{ Answer : answered
+  Player ||--o{ RewardRound : reward_history
+  RewardRound ||--o{ RewardObject : contains

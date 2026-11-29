@@ -1,13 +1,12 @@
-# Week 15 kit: starter OpenAPI document. The Hub Contract and account endpoints are written for you.
-# Replace every CHANGE_ME, then add one entry under paths for EVERY endpoint of your game
-# (the check needs at least 15 operations, each with a summary and its responses).
+# OpenAPI definition for the Hub Contract and supported Shinobi Quiz Battle API endpoints.
 openapi: 3.0.3
 info:
   title: SHINOBI-QUIZ-BATTLE-API
   version: 1.0.0
   description: >
-    CHANGE_ME: one paragraph about your game. Implements Hub Contract v1.3. Every error answers { "error": { "code",
-    "message" } }.
+    Shinobi Quiz Battle is a classroom quiz tournament API for players, hosts, administrators, and the Library Game Hub.
+    It provides authenticated accounts, question-set management, joinable game sessions, player seats, and completed-game
+    results. Every error answers { "error": { "code", "message" } }.
 
 
     Log in with POST /auth/login, then click Authorize and paste the token.

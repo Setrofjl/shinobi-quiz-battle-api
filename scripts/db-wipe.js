@@ -8,6 +8,9 @@ async function main() {
   if (env.nodeEnv === 'production') {
     throw new Error('db:reset is for development only.');
   }
+  if (env.nodeEnv === 'test' && !env.db.name.endsWith('_test')) {
+    throw new Error('Test database reset refused because the database name does not end in _test.');
+  }
   await sequelize.query('DROP SCHEMA public CASCADE');
   await sequelize.query('CREATE SCHEMA public');
   console.log(`Database ${env.db.name} is empty.`);

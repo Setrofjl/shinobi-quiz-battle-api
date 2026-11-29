@@ -1,0 +1,14 @@
+flowchart LR
+  Player([Player])
+  Host([Host])
+  Admin([Administrator])
+  Hub([Library Game Hub])
+  API((Shinobi Quiz Battle API))
+
+  Player -->|Register and log in| API
+  Player -->|Join or rejoin by code| API
+  Player -->|Check session and roster| API
+  Host -->|Manage question sets| API
+  Host -->|Create, start, close sessions| API
+  Admin -->|List accounts and change roles| API
+  Hub -->|Read finished results with X-Hub-Key| API

@@ -1,0 +1,22 @@
+sequenceDiagram
+  actor Host
+  actor Player
+  participant API as Express API
+  participant DB as PostgreSQL
+  Host->>API: POST /sessions with bearer token
+  API->>DB: Verify question-set ownership and save WAITING session
+  DB-->>API: Session and join code
+  API-->>Host: 201 Created with code
+  Player->>API: POST /sessions/{code}/players
+  API->>DB: Lock join, check status/capacity, create or find seat
+  DB-->>API: Player seat
+  API-->>Player: 201 new seat or 200 rejoin
+  Host->>API: PATCH /sessions/{code} status RUNNING, then CLOSED
+  API->>DB: Validate transition and persist timestamps
+  DB-->>API: Updated session
+  API-->>Host: Updated session
+  participant Hub as Library Game Hub
+  Hub->>API: GET /results with X-Hub-Key
+  API->>DB: Read sessions with end time and player results
+  DB-->>API: Finished-game rows
+  API-->>Hub: Results with ranks and podium

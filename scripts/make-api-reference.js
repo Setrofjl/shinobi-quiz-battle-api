@@ -8,7 +8,10 @@ const pkg = require('../package.json');
 const spec = YAML.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'docs', 'openapi.yaml'), 'utf8'));
 const verbs = ['get', 'post', 'put', 'patch', 'delete'];
 const lines = [`# API reference: ${spec.info.title} ${pkg.version}`, '',
-  `Generated from \`src/docs/openapi.yaml\` by \`npm run docs:api\`. Base URL: \`/api/v1\`. Try every endpoint in Swagger UI at \`/api/v1/docs/\`.`, '',
+  `Generated from \`src/docs/openapi.yaml\` by \`npm run docs:api\`.`,
+  'Live API: https://shinobi-quiz-battle-gipanao-john.onrender.com/api/v1',
+  'Interactive docs: https://shinobi-quiz-battle-gipanao-john.onrender.com/api/v1/docs/',
+  'Local base URL: \`http://localhost:3001/api/v1\`.', '',
   'Every error answers `{ "error": { "code": "...", "message": "..." } }`. "Login" means the header `Authorization: Bearer <token>`.', ''];
 const byTag = {};
 for (const [url, item] of Object.entries(spec.paths)) {

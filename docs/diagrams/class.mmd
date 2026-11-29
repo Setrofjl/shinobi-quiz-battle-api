@@ -1,0 +1,76 @@
+classDiagram
+  class User {
+    +int user_id
+    +string school_id
+    +string full_name
+    +string email
+    +string role
+    +string password_hash
+  }
+  class QuestionSet {
+    +int questionSetId
+    +int hostId
+    +string title
+    +string subject
+    +string cover_url
+  }
+  class GameSession {
+    +int sessionId
+    +int hostId
+    +int questionSetId
+    +string joinCode
+    +string status
+    +int timeLimit
+  }
+  class Player {
+    +int playerId
+    +int sessionId
+    +int user_id
+    +string nickname
+    +int chakra
+  }
+  class Question {
+    +int questionId
+    +int questionSetId
+    +string text
+    +int correctIndex
+    +int timeLimit
+  }
+  class Choice {
+    +int choiceId
+    +int questionId
+    +int position
+    +string text
+    +boolean isCorrect
+  }
+  class Answer {
+    +int answerId
+    +int playerId
+    +int questionId
+    +int selectedIndex
+    +boolean isCorrect
+  }
+  class RewardRound {
+    +int rewardRoundId
+    +int playerId
+    +int duration
+    +int chakraEarned
+  }
+  class RewardObject {
+    +int rewardId
+    +int rewardRoundId
+    +string objectType
+    +int chakraChange
+  }
+
+  User "1" --> "0..*" QuestionSet : owns
+  User "1" --> "0..*" GameSession : hosts
+  User "1" --> "0..*" Player : occupies
+  QuestionSet "1" --> "0..*" Question : contains
+  QuestionSet "1" --> "0..*" GameSession : selected for
+  GameSession "1" --> "0..*" Player : seats
+  Question "1" --> "0..*" Choice : offers
+  Player "1" --> "0..*" Answer : submits in legacy schema
+  Question "1" --> "0..*" Answer : answered in legacy schema
+  Player "1" --> "0..*" RewardRound : recorded in legacy schema
+  RewardRound "1" --> "0..*" RewardObject : contains

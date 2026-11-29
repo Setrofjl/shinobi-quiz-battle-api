@@ -1,37 +1,53 @@
-# Development journey: [SHINOBI-QUIZ-BATTLE] API
+# Development journey: Shinobi Quiz Battle API
 
-Student: [Gipanao John Lawrenze Fortes] · Section: [BSCS-3-1] · Group: [group-3]
+Student: Gipanao John Lawrenze Fortes · Section: BSCS 3-1 · Game concept: Group 2.
 
-One entry per milestone, written the week you did it. Newest at the bottom.
+## M1 · Accounts, passwords, and tokens
 
-## M1 · Accounts, passwords and tokens
-- Dates worked: Nov 27, 2026 · Time spent: 5 hours
-- Goal: Add password registration/login, JWT authentication and admin-only account management.
-- What I built: `/auth/register`, `/auth/login`, `/auth/me`, `/users`, and `/users/:id/role`, plus the password migration and demo-password seeder.
-- Evidence: 5 focused auth API tests passed; Postman collection has 52 requests and passed the Week 12 check.
-- Problem I hit: The existing auth helpers expected JWT/bcrypt config exports, and the User model expected timestamp columns that the migration did not create.
-- How I solved it: Exported the existing JWT settings and cost 10, disabled nonexistent User timestamps, and normalized seeded role casing when authenticating.
-- Decision I made and why: Store bcrypt hashes only, use a dummy hash for unknown IDs, and make registration always create PLAYER accounts; this avoids password leaks, account enumeration and self-assigned privileges.
-- Changes to my design set: Added nullable `password_hash` to users and documented the account endpoints; no relationship changes.
-- What I would explain to a classmate: 401 means the request is unauthenticated; 403 means the authenticated account lacks permission.
+- Goal: Add password registration/login, JWT authentication, and administrator-only account management.
+- Built: `/auth/register`, `/auth/login`, `/auth/me`, `/users`, and `/users/{id}/role`, plus the password migration and demo-password seeder.
+- Decision: Store bcrypt hashes only, use a dummy hash for unknown IDs, and force new registrations to `PLAYER` to avoid password disclosure and self-assigned privileges.
+- Design change: Added nullable `password_hash` to `users`; kept the existing relationship design.
 
 ## M2 · The question bank
-- Dates worked: Nov 27, 2026 · Time spent: not tracked
-- Goal: Add paginated question-set and question lists, nested choices, frozen-set rules and safe cover uploads.
-- What I built: A Choice model and migration, transaction-backed question endpoints, allow-listed search/sorting, and PNG/JPEG cover storage.
-- Evidence: Focused question-bank API tests passed; the Question bank Postman folder covers pagination, nested content, validation and uploads.
-- Problem I hit: Existing questions had no choice model or generated IDs, while gameplay relies on the existing `correctIndex`.
-- How I solved it: Added normalized choices and database sequences/positions, and derive `correctIndex` from the single correct choice to preserve gameplay compatibility.
-- Decision I made and why: Keep choices normalized in their own table and save them in the same transaction as the question; this adds a migration but prevents partial question records.
-- Changes to my design set: Added question positions, a Choice table, and nullable question-set cover URL; no relationship changes outside the question bank.
-- What I would explain to a classmate: A joined eager load reads questions and choices together, avoiding one extra query per question.
 
-## M3 · Gameplay
+- Goal: Add paginated question-set and question lists, nested choices, frozen-set rules, and safe cover uploads.
+- Built: `Choice`, transaction-backed question writes, allow-listed search/sorting, and PNG/JPEG cover storage.
+- Decision: Keep choices normalized and save them in the same transaction as the question, preventing partially saved questions.
+- Design change: Added choice positions and a nullable cover URL while retaining the legacy `correctIndex` used by the game data.
+
+## M3 · Sessions, scoring data, and results
+
+- Goal: Support hosts creating games, players joining, and the Library Game Hub reading finished results.
+- Built: Six-digit join codes, session lifecycle transitions, one seat per account/session, capacity and running-game checks, Chakra scores, and numeric result ranking.
+- Limitation found: The migrated `Answer`, `RewardRound`, and `RewardObject` tables have seeded records, but this API does not expose live answer submission or reward-round endpoints. The API reports rank positions, not named Ninja Rank tiers.
 
 ## M4 · Automated tests and server preparation
 
+- Built: Test database isolation with a `_test` suffix, Jest/Supertest tests, HTTP CORS checks, and Render startup migrations/admin creation.
+- Evidence: 19 tests pass across six test files; line coverage is 81.71%.
+- Safety decision: Test setup rebuilds only the `_test` database and refuses a test wipe if the name does not end in `_test`.
+
 ## M5 · API documentation and deployment
 
-## M6 · The SE1 portfolio and the release
+- Built: OpenAPI source, Swagger UI, generated API reference, Render Blueprint, and production `DATABASE_URL` support with optional SSL.
+- Deployment decision: Run migrations and idempotent administrator creation during startup; never seed sample accounts on production.
+- Operational limits: the free service sleeps after 15 minutes idle, its database expires 30 days after creation, and uploaded files are local to the service instance.
 
-## M7 · The Test Report
+## M6 · The SE1 portfolio and release
+
+- Built: Technical specification, user guide, SE2 handoff, data dictionary, changelog, and six diagrams with Mermaid source.
+- Release: 1.0.0, with live API at https://shinobi-quiz-battle-gipanao-john.onrender.com/api/v1.
+- Documentation rule: The API reference is generated from OpenAPI; the data dictionary is generated from the migrated database and preserves authored descriptions.
+
+## M7 · The test report
+
+- Jest: 19 passing tests; 81.71% lines.
+- Postman: 63 requests and 64 assertions pass with no failures in the automatic check.
+- Contract: `GET /health`, `GET /game-info`, and authenticated-by-key `GET /results` are verified along with accounts, CORS, question sets, and sessions.
+
+## M8 · Handoff
+
+- Frontend and Hub teams can use the live OpenAPI/Swagger documentation at https://shinobi-quiz-battle-gipanao-john.onrender.com/api/v1/docs/.
+- Highest-priority follow-up: implement server-authoritative answer submission and Chakra scoring, then complete the Reward Round API and define named Ninja Rank tiers.
+- No Git commit was created for this handoff work.

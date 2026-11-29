@@ -1,5 +1,7 @@
 # Shinobi Quiz Battle API
 
+Live API: https://shinobi-quiz-battle-gipanao-john.onrender.com/api/v1
+
 Backend API for Shinobi Quiz Battle, a tournament game for the SorSU Bulan Campus library. This repository uses Node.js 22, Express 5, PostgreSQL, Sequelize 6, and the Sequelize CLI.
 
 Developer: Gipanao John Lawrenze Fortes (Setrofjl), BSCS 3-1 · Game concept: Group 2.
@@ -38,8 +40,8 @@ The API listens at `http://localhost:3001/api/v1` by default.
 | `DB_NAME` | `shinobi_quiz_battle` | Database name |
 | `DB_USER` | `postgres` | Database user |
 | `DB_PASSWORD` | (local password) | PostgreSQL password |
-| `HUB_API_KEY` | `dev-hub-key` | Required by the Library Game Hub to read results |
-| `JWT_SECRET` | (64 random characters) | Secret used to sign login tokens |
+| `HUB_API_KEY` | (private local value) | Required by the Library Game Hub to read results |
+| `JWT_SECRET` | (private local value) | Secret used to sign login tokens |
 | `JWT_EXPIRES_IN` | `1h` | Login token lifetime |
 | `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated allowed browser origins |
 
@@ -61,7 +63,7 @@ The API listens at `http://localhost:3001/api/v1` by default.
 
 ### Demo accounts
 
-The seeded accounts all use the demo password `Aklat-Demo-2026`.
+The seeded accounts share the local demo password configured by the seeder. Do not reuse it outside local development.
 
 | Role | Demo user |
 |---|---|
@@ -207,8 +209,29 @@ Import [`postman/CS313 Week 11.postman_collection.json`](./postman/CS313%20Week%
 
 The capacity-full request is a manual-precondition case: populate its session with 30 distinct accounts before enabling it. For a fresh demo database, duplicate nickname is exercised with two different seeded players.
 
+## How to run the tests
+
+Configure PostgreSQL and the required values in `.env`, then run:
+
+```powershell
+npm test
+npm run test:coverage
+```
+
+Jest creates and rebuilds a separate database named `<DB_NAME>_test`; the test setup refuses to wipe a database without that suffix. The suite uses seeded demo accounts and runs serially.
+
 ## Existing game rules and tables
 
 A player completes a game after answering every question in its question set, whether answers are correct or incorrect. Final score is the player's Chakra total.
 
-Database tables are defined by the Sequelize CLI migrations: `users`, `QuestionSet`, `GameSession`, `Player`, `Question`, `Answer`, `RewardRound`, and `RewardObject`. Sessions and players use the existing camel-case column names; the API maps those names into client-facing JSON.
+Database tables are defined by the Sequelize CLI migrations: `users`, `QuestionSet`, `GameSession`, `Player`, `Question`, `Choice`, `Answer`, `RewardRound`, and `RewardObject`. Sessions and players use the existing camel-case column names; the API maps those names into client-facing JSON.
+
+## Deploying to Render
+
+1. Push this repository to GitHub and open Render's **New > Blueprint** flow.
+2. Select the repository and let Render read `render.yaml` to create the web service and PostgreSQL database.
+3. Enter values for `HUB_API_KEY`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID`, and `ADMIN_PASSWORD` when prompted. Keep credentials private; do not put secret values in this file.
+4. Deploy. The `start:render` command applies migrations, creates the initial administrator if needed, then starts the API without running seeders.
+5. Use the live API base URL above; Swagger UI is available at the docs link above.
+
+The free web service sleeps after 15 minutes without activity and may take time to wake on the next request. The free PostgreSQL database expires 30 days after creation. Uploaded pictures are stored on the service filesystem and disappear when the service restarts.

@@ -1,0 +1,25 @@
+flowchart LR
+  Client[Browser or Postman]
+  Hub[Library Game Hub]
+  subgraph Express[Express API]
+    Proxy[Trust proxy]
+    Security[Helmet and CORS]
+    Parse[JSON parser]
+    Routes[API routes]
+    Auth[JWT identity middleware]
+    Validate[Validators]
+    Controller[Controllers]
+    Service[Services]
+    Repository[Repositories]
+    Errors[Not-found and error handlers]
+  end
+  DB[(PostgreSQL via Sequelize)]
+  Files[(Instance uploads directory)]
+  Spec[OpenAPI and Swagger UI]
+
+  Client --> Proxy --> Security --> Parse --> Routes
+  Hub --> Proxy
+  Routes --> Auth --> Validate --> Controller --> Service --> Repository --> DB
+  Routes --> Spec
+  Routes --> Files
+  Controller --> Errors

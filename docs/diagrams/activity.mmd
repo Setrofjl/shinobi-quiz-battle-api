@@ -1,0 +1,17 @@
+flowchart TD
+  Start([Player chooses a session]) --> Login{Bearer token valid?}
+  Login -->|No| AuthError[Return 401]
+  Login -->|Yes| Lookup[Find session by join code]
+  Lookup --> Found{Session exists?}
+  Found -->|No| NotFound[Return 404]
+  Found -->|Yes| Existing{Player already seated?}
+  Existing -->|Yes| Rejoin[Return existing seat and score]
+  Existing -->|No| RunningElsewhere{Player in another running game?}
+  RunningElsewhere -->|Yes| ActiveError[Return 409 ALREADY_IN_GAME]
+  RunningElsewhere -->|No| Wait{Session is WAITING?}
+  Wait -->|No| StateError[Return 409]
+  Wait -->|Yes| Capacity{Fewer than 30 seats?}
+  Capacity -->|No| FullError[Return 409 SESSION_FULL]
+  Capacity -->|Yes| Seat[Create seat with zero Chakra]
+  Seat --> Joined([Player is in the lobby])
+  Rejoin --> Joined
