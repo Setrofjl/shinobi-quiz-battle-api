@@ -16,7 +16,6 @@ function toJson(question) {
       id: choice.choiceId,
       position: choice.position,
       text: choice.text,
-      is_correct: choice.isCorrect,
     })),
   };
 }

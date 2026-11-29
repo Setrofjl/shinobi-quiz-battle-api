@@ -49,6 +49,15 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - What I would explain to a classmate: CORS controls browser access, not curl/Postman access; it does not replace authentication or the Hub key.
 
 ## M5 · API documentation and deployment
+- Dates worked: Nov 27, 2026 · Time spent: not tracked
+- Goal: Document every API operation, verify Swagger UI, and prepare the Render blueprint and live smoke-test environment.
+- What I built: Replaced the partial OpenAPI starter with a 31-operation reference, added public Swagger/OpenAPI routes before authentication, enabled the docs HTTP tests, and added a secret-free Render Postman environment template.
+- Evidence: `npm test` and `npm run test:coverage` pass (27 tests across 9 suites; 88.41% line coverage). In the browser, Swagger login and protected `GET /auth/me` both returned 200. The Week 15 scorecard confirmed 31 documented operations and working Swagger UI; its overall check still reports K failed despite the standalone test runs passing, and N could not verify health because the Render service is not provisioned.
+- Problem I hit: The starter document omitted users, question-bank, legacy-session, upload, and several gameplay routes, and included stale response examples.
+- How I solved it: Matched documented paths, fields, limits, and responses against the Express routes, validators, controllers, and serializers; kept gameplay choices free of correctness data.
+- Decision I made and why: Keep live credentials out of the repo and report the Render deployment as pending until the Blueprint and required environment values are configured in the account.
+- Changes to my design set: The question-bank response no longer returns the redundant per-choice correctness flag; it retains the editor's `correct_index`. `sequelize-cli` is a production dependency for startup migrations.
+- What I would explain to a classmate: OpenAPI is only useful when it reflects real routes; Swagger UI can test a protected route after login and JWT authorization.
 
 ## M6 · The SE1 portfolio and the release
 

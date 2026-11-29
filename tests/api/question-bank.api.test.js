@@ -106,6 +106,7 @@ describe('question bank', () => {
     expect(included.body.questions).toHaveLength(1);
     expect(included.body.questions[0].id).toBe(questionId);
     expect(included.body.questions[0].choices).toHaveLength(3);
+    expect(JSON.stringify(included.body.questions)).not.toMatch(/is_correct/i);
     expect(statements.filter((statement) => statement.includes('FROM "QuestionSet"'))).toHaveLength(1);
 
     const updated = await request(app)
