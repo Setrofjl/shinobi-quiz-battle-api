@@ -2,7 +2,7 @@
 
 Notable project changes, newest first.
 
-## [Week 15] - API documentation and deployment
+## 1.0.6 [Week 15] - API documentation and deployment
 
 ### Added
 - OpenAPI 3 documentation in `src/docs/openapi.yaml`, covering 31 operations with request parameters, examples, success and error responses, reusable schemas, `bearerAuth`, and `hubKey`.
@@ -19,7 +19,7 @@ Notable project changes, newest first.
 ### Notes
 - The configured Render hostname returned HTTP 404 during the health check. This workspace has not provisioned the Blueprint, received the four private environment values, recorded a database expiry date, or run a game against a live Render database. Those steps remain pending in the Render dashboard.
 
-## [Week 14] - Server preparation and automated tests
+## 1.0.5 [Week 14] - Server preparation and automated tests
 
 ### Added
 - Jest unit tests and Supertest HTTP tests against a separate `<DB_NAME>_test` database.
@@ -36,7 +36,7 @@ Notable project changes, newest first.
 - No secret values are stored in `render.yaml`; `JWT_SECRET` is generated and other secrets are set manually.
 - CORS limits which browser origins can read responses; `/results` remains protected by the Hub key.
 
-## [Week 13] - Question bank and gameplay
+## 1.0.4 [Week 13] - Question bank and gameplay
 
 ### Added
 - Paginated question-set and question lists with allow-listed sorting, bounded search, eager-loaded questions, nested choices, and transactional writes.
@@ -50,7 +50,7 @@ Notable project changes, newest first.
 - No Week 7 endpoints were dropped. Session updates start/close games; gameplay progress is server-owned.
 - Gameplay question responses omit answer correctness; clients submit IDs only.
 
-## [Week 12] - Accounts, passwords and tokens
+## 1.0.3 [Week 12] - Accounts, passwords and tokens
 
 ### Added
 - Password-hash migration and demo-password seeder while retaining the Week 10 demo data.
@@ -63,7 +63,7 @@ Notable project changes, newest first.
 ### Security
 - Unknown school IDs and wrong passwords return the same 401 error; unauthenticated callers receive 401 and authenticated callers without permission receive 403.
 
-## [Week 11] - CRUD and route protection
+## 1.0.2 [Week 11] - CRUD and route protection
 
 ### Added
 - CRUD routes and request validation for the initial game resources.
@@ -72,7 +72,7 @@ Notable project changes, newest first.
 ### Changed
 - The temporary identity mechanism was replaced by JWT authentication in Week 12.
 
-## [Week 10] - Database and demo data
+## 1.0.0 [Week 10] - Database and demo data
 
 ### Added
 - PostgreSQL/Sequelize models and migrations for accounts, question sets, game sessions, players, questions, and answers.
