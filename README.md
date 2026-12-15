@@ -2,7 +2,7 @@
 
 [![CS 313 check](https://github.com/Setrofjl/shinobi-quiz-battle-api/actions/workflows/check.yml/badge.svg)](https://github.com/Setrofjl/shinobi-quiz-battle-api/actions/workflows/check.yml)
 
-Live API: https://shinobi-quiz-battle-api-setrofjl.onrender.com/api/v1
+Live API: https://shinobi-quiz-battle-gipanao-john.onrender.com/api/v1
 
 > Deployment status: this is the hostname derived from `render.yaml`, but the Blueprint has not been applied from this workspace. The health URL currently returns 404, so this is not yet a verified live API.
 
